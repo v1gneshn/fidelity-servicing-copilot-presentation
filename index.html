@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Fidelity Associate Servicing Copilot — Routed Execution</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+  :root {
+    --bg: #f4f6fa;
+    --slide-bg: #ffffff;
+    --ink: #15233b;
+    --ink-soft: #44546b;
+    --muted: #6b7892;
+    --line: #e3e8f0;
+    --brand: #1a7a4c;        /* Fidelity-style green */
+    --brand-dark: #0f5a37;
+    --brand-soft: #e7f4ed;
+    --accent: #1a4a6b;       /* deep blue */
+    --accent-soft: #e8f0f6;
+    --warn: #8a5a12;
+    --warn-soft: #fbf1de;
+    --danger: #8b1a2a;
+    --danger-soft: #f8e7ea;
+    --card-shadow: 0 1px 3px rgba(21,35,59,.08), 0 8px 24px rgba(21,35,59,.06);
+    --radius: 16px;
+    --font: "Segoe UI", Roboto, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------- Deck layout ---------- */
+  .deck { width: 100%; }
+
+  .slide {
+    min-height: 100vh;
+    display: none;
+    padding: 56px 64px 110px;
+    max-width: 1180px;
+    margin: 0 auto;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+  .slide.active { display: flex; animation: fade .35s ease; }
+
+  @keyframes fade {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ---------- Typography ---------- */
+  .eyebrow {
+    display: inline-block;
+    font-size: 13px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--brand-dark);
+    background: var(--brand-soft);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-weight: 700;
+    margin-bottom: 20px;
+  }
+  h1 {
+    font-size: 56px;
+    line-height: 1.05;
+    margin: 0 0 16px;
+    letter-spacing: -.02em;
+    font-weight: 800;
+  }
+  h2 {
+    font-size: 40px;
+    line-height: 1.1;
+    margin: 0 0 8px;
+    letter-spacing: -.015em;
+    font-weight: 800;
+  }
+  h3 { font-size: 20px; margin: 0 0 10px; font-weight: 700; }
+  p { font-size: 18px; line-height: 1.55; color: var(--ink-soft); }
+  .lead { font-size: 22px; color: var(--ink-soft); max-width: 820px; }
+  .slide-sub { font-size: 18px; color: var(--muted); margin: 0 0 28px; }
+
+  ul.bullets { list-style: none; padding: 0; margin: 8px 0 0; }
+  ul.bullets li {
+    position: relative;
+    padding: 9px 0 9px 34px;
+    font-size: 18.5px;
+    color: var(--ink-soft);
+    line-height: 1.45;
+  }
+  ul.bullets li::before {
+    content: "";
+    position: absolute;
+    left: 6px; top: 17px;
+    width: 9px; height: 9px;
+    border-radius: 3px;
+    background: var(--brand);
+  }
+  ul.bullets li b { color: var(--ink); }
+
+  /* ---------- Grid + cards ---------- */
+  .grid { display: grid; gap: 20px; margin-top: 8px; }
+  .grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+  .grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+
+  .card {
+    background: var(--slide-bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 22px 22px;
+    box-shadow: var(--card-shadow);
+  }
+  .card .kicker {
+    font-size: 12px; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--muted); font-weight: 700; margin-bottom: 6px;
+  }
+  .card p { font-size: 16px; margin: 6px 0 0; }
+  .card.brand { border-top: 4px solid var(--brand); }
+  .card.accent { border-top: 4px solid var(--accent); }
+  .card.warn   { border-top: 4px solid var(--warn); }
+
+  .badge {
+    display: inline-block; font-size: 12px; font-weight: 700;
+    padding: 3px 10px; border-radius: 999px; margin-bottom: 10px;
+  }
+  .badge.green { background: var(--brand-soft); color: var(--brand-dark); }
+  .badge.blue  { background: var(--accent-soft); color: var(--accent); }
+  .badge.amber { background: var(--warn-soft); color: var(--warn); }
+
+  /* ---------- Callouts ---------- */
+  .callout {
+    border-radius: 14px;
+    padding: 18px 22px;
+    margin-top: 22px;
+    font-size: 17px;
+    line-height: 1.5;
+    border-left: 5px solid var(--brand);
+    background: var(--brand-soft);
+    color: var(--brand-dark);
+  }
+  .callout.blue { border-left-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .callout.amber { border-left-color: var(--warn); background: var(--warn-soft); color: var(--warn); }
+  .callout strong { color: inherit; }
+
+  .pillrow { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  .pill {
+    background: var(--slide-bg); border: 1px solid var(--line);
+    border-radius: 999px; padding: 8px 16px; font-size: 14.5px;
+    font-weight: 600; color: var(--ink-soft);
+    box-shadow: var(--card-shadow);
+  }
+  .pill b { color: var(--brand-dark); }
+
+  /* ---------- Mermaid container ---------- */
+  .diagram {
+    background: var(--slide-bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-top: 10px;
+    box-shadow: var(--card-shadow);
+    overflow: auto;
+  }
+  .mermaid { text-align: center; }
+
+  /* ---------- Two-column split ---------- */
+  .split { display: grid; grid-template-columns: 1.05fr .95fr; gap: 30px; align-items: start; }
+  .split.flip { grid-template-columns: .95fr 1.05fr; }
+
+  /* ---------- Speaker notes ---------- */
+  .notes {
+    margin-top: auto;
+    border-top: 1px dashed var(--line);
+    padding-top: 14px;
+    margin-bottom: 4px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .notes .tag {
+    flex: none;
+    font-size: 11px; font-weight: 800; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--accent);
+    background: var(--accent-soft);
+    padding: 4px 9px; border-radius: 6px; margin-top: 2px;
+  }
+  .notes p { font-size: 14.5px; color: var(--muted); margin: 0; line-height: 1.5; }
+
+  /* ---------- Title slide ---------- */
+  .title-slide { justify-content: center; }
+  .title-slide .brandline {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 26px;
+  }
+  .logo-dot {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--brand), var(--accent));
+    display: inline-flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 800; font-size: 18px;
+  }
+  .title-slide .org { font-weight: 800; font-size: 18px; letter-spacing: .02em; }
+  .title-slide .flow {
+    margin-top: 30px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+  }
+  .flow-step {
+    background: var(--slide-bg); border: 1px solid var(--line);
+    border-radius: 10px; padding: 10px 16px; font-weight: 700; font-size: 15px;
+    box-shadow: var(--card-shadow); color: var(--ink);
+  }
+  .flow-arrow { color: var(--brand); font-weight: 800; font-size: 18px; }
+  .meta-row { margin-top: 36px; display: flex; gap: 28px; color: var(--muted); font-size: 15px; flex-wrap: wrap; }
+  .meta-row span b { color: var(--ink); }
+
+  /* ---------- Navigation ---------- */
+  .nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    height: 64px; background: rgba(255,255,255,.92);
+    backdrop-filter: blur(8px);
+    border-top: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: center; gap: 18px;
+    z-index: 50;
+  }
+  .nav button {
+    border: 1px solid var(--line); background: #fff; color: var(--ink);
+    border-radius: 10px; padding: 9px 18px; font-size: 14px; font-weight: 700;
+    cursor: pointer; transition: all .15s;
+  }
+  .nav button:hover { border-color: var(--brand); color: var(--brand-dark); }
+  .nav button:disabled { opacity: .35; cursor: not-allowed; }
+  .nav .counter { font-size: 14px; color: var(--muted); font-weight: 700; min-width: 110px; text-align: center; }
+  .progress {
+    position: fixed; top: 0; left: 0; height: 4px;
+    background: linear-gradient(90deg, var(--brand), var(--accent));
+    z-index: 60; transition: width .3s ease;
+  }
+  .slide-tag {
+    position: fixed; top: 16px; right: 22px; z-index: 55;
+    font-size: 12px; font-weight: 700; color: var(--muted);
+    letter-spacing: .06em; text-transform: uppercase;
+  }
+
+  /* ---------- Misc ---------- */
+  .step-list { counter-reset: s; list-style: none; padding: 0; margin: 6px 0 0; }
+  .step-list li {
+    position: relative; padding: 12px 0 12px 48px; font-size: 17px;
+    color: var(--ink-soft); border-bottom: 1px solid var(--line);
+  }
+  .step-list li:last-child { border-bottom: 0; }
+  .step-list li::before {
+    counter-increment: s; content: counter(s);
+    position: absolute; left: 0; top: 10px;
+    width: 30px; height: 30px; border-radius: 8px;
+    background: var(--brand-soft); color: var(--brand-dark);
+    font-weight: 800; font-size: 15px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .step-list li b { color: var(--ink); }
+
+  .skill-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; margin-top: 6px; }
+  .skill {
+    background: var(--slide-bg); border: 1px solid var(--line); border-radius: 12px;
+    padding: 14px 16px; box-shadow: var(--card-shadow);
+  }
+  .skill .h { font-weight: 700; font-size: 15.5px; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+  .skill .h .ic { width: 10px; height: 10px; border-radius: 3px; background: var(--accent); flex: none; }
+  .skill p { font-size: 13.5px; margin: 6px 0 0; line-height: 1.4; }
+
+  @media (max-width: 900px) {
+    .slide { padding: 40px 28px 110px; }
+    h1 { font-size: 40px; } h2 { font-size: 30px; }
+    .split, .split.flip { grid-template-columns: 1fr; }
+    .grid.cols-3, .grid.cols-4 { grid-template-columns: repeat(2,1fr); }
+    .skill-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+<div class="slide-tag" id="slideTag">Fidelity Servicing Copilot</div>
+
+<div class="deck" id="deck">
+
+  <!-- ============ SLIDE 1: TITLE ============ -->
+  <section class="slide active title-slide">
+    <div class="brandline">
+      <span class="logo-dot">F</span>
+      <span class="org">Fidelity&nbsp;·&nbsp;Associate Servicing Platform</span>
+    </div>
+    <h1>Fidelity Associate<br/>Servicing Copilot</h1>
+    <p class="lead">Routed execution with an <b>Augmented LLM</b>, a <b>Controlled Prompt Chain</b>, and a <b>Skill-Based Validation</b> layer — built for safe, compliant, associate-ready answers.</p>
+
+    <div class="flow">
+      <span class="flow-step">Associate Question</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">Router</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">Augmented LLM&nbsp;/&nbsp;Prompt Chain</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">Validation Chain</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step">Governed Response</span>
+    </div>
+
+    <div class="meta-row">
+      <span><b>Audience:</b> Engineering · Risk · Product</span>
+      <span><b>Format:</b> 15–20 min technical walkthrough</span>
+      <span><b>Pattern tier:</b> Predictable + Skills</span>
+    </div>
+
+    <div class="notes">
+      <span class="tag">Talk track</span>
+      <p>Open by framing the problem we all recognize: associates need fast, accurate answers to customer questions, but every answer carries compliance risk. This Copilot keeps a human associate in the loop while making the safe path the easy path. The whole story fits one sentence: <em>a router picks between an Augmented LLM and a Prompt Chain, then a final validation chain makes the output safe and associate-ready.</em></p>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 2: PROBLEM ============ -->
+  <section class="slide">
+    <span class="eyebrow">The Problem</span>
+    <h2>Associates answer high-stakes questions under time pressure</h2>
+    <p class="slide-sub">Speed and compliance pull in opposite directions on every customer interaction.</p>
+
+    <div class="grid cols-3">
+      <div class="card brand">
+        <div class="kicker">Volume &amp; variety</div>
+        <h3>Every question is different</h3>
+        <p>Customer-specific account lookups sit right next to repeatable, policy-driven requests — one tool size does not fit all.</p>
+      </div>
+      <div class="card accent">
+        <div class="kicker">Compliance load</div>
+        <h3>One wrong word is a risk event</h3>
+        <p>PII exposure, unlicensed advice, missing disclosures, or wrong figures can trigger real regulatory and reputational harm.</p>
+      </div>
+      <div class="card warn">
+        <div class="kicker">Knowledge sprawl</div>
+        <h3>Answers live in many systems</h3>
+        <p>Policy docs, account systems, and procedure guides are scattered. Manual lookups are slow and inconsistent across associates.</p>
+      </div>
+    </div>
+
+    <div class="callout amber">
+      <strong>The trap:</strong> a single "do-everything" autonomous agent is hard to audit and impossible to certify. We need an answer that is fast <em>and</em> reproducible for compliance.
+    </div>
+
+    <div class="notes">
+      <span class="tag">Talk track</span>
+      <p>Spend ~90 seconds here. The point is that the difficulty isn't the LLM — it's that regulated servicing has two competing demands. Mention that a fully autonomous agent feels tempting but fails the audit test: you can't explain why it did what it did. That sets up why we deliberately use simple, auditable patterns.</p>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 3: WHY IT MATTERS ============ -->
+  <section class="slide">
+    <span class="eyebrow">Why This Matters</span>
+    <h2>In Fidelity-style servicing, "explainable" is non-negotiable</h2>
+
+    <div class="split">
+      <div>
+        <ul class="bullets">
+          <li><b>Regulators can ask us to reproduce the exact reasoning</b> behind any customer-facing answer.</li>
+          <li><b>Outputs can trigger commitments</b> — forms, timelines, dollar figures — so guardrails must be deterministic, not hopeful.</li>
+          <li><b>Associates are accountable</b>, so the Copilot assists; it never replaces human judgment or sign-off.</li>
+          <li><b>Cost &amp; latency must stay predictable</b> at servicing-center scale.</li>
+        </ul>
+        <div class="pillrow">
+          <span class="pill"><b>Auditable</b> by design</span>
+          <span class="pill"><b>Least-privilege</b> tool access</span>
+          <span class="pill"><b>Human-in-the-loop</b></span>
+        </div>
+      </div>
+      <div class="card accent">
+        <div class="kicker">Governing principle</div>
+        <h3>“Add autonomy only when it earns its keep.”</h3>
+        <p>Start with the simplest pattern that solves the problem. Most regulated servicing belongs in the <b>predictable</b> tier — deterministic shape, model fills content. We climb the complexity ladder only when a simpler approach demonstrably fails.</p>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>Design stance:</strong> the architecture is intentionally simple so that every answer is traceable, testable, and certifiable.
+    </div>
+
+    <div class="notes">
+      <span class="tag">Talk track</span>
+      <p>This is the "why now / why this way" slide. Land the governing principle quote — it's the philosophy behind every design choice that follows. Emphasize that simplicity here is a compliance feature, not a limitation. If asked about more advanced agent patterns, say they exist on the ladder but aren't justified for this use case.</p>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 4: AGENT OVERVIEW ============ -->
+  <section class="slide">
+    <span class="eyebrow">Agent Overview</span>
+    <h2>What the Servicing Copilot does</h2>
+    <p class="slide-sub">An internal assistant that helps an associate answer customer servicing questions safely and compliantly.</p>
+
+    <div class="grid cols-3">
+      <div class="card brand">
+        <span class="badge green">Path A · Dynamic</span>
+        <h3>Augmented LLM</h3>
+        <p>For <b>customer-specific</b> requests, it grounds answers with <b>RAG</b> retrieval and <b>MCP</b> tool calls before a single model call.</p>
+      </div>
+      <div class="card accent">
+        <span class="badge blue">Path B · Predictable</span>
+        <h3>Controlled Prompt Chain</h3>
+        <p>For <b>repeatable</b> requests, it runs a fixed, gated sequence of steps with validation between each.</p>
+      </div>
+      <div class="card warn">
+        <span class="badge amber">Always · Safety</span>
+        <h3>Validation Chain + Skills</h3>
+        <p>Every output passes through a skill-based validation chain before it ever reaches the associate.</p>
+      </div>
+    </div>
+
+    <div class="callout blue">
+      <strong>One-liner:</strong> a <b>Router</b> chooses between an Augmented LLM and a Prompt Chain; a <b>final validation chain</b> makes the output safe, compliant, and associate-ready.
+    </div>
+
+    <div class="notes">
+      <span class="tag">Talk track</span>
+      <p>Give the listener the mental model before the diagrams. Three boxes: two execution paths plus one mandatory safety layer. Stress the word "single model call" for Path A and "fixed gated sequence" for Path B — those distinctions matter on the next slides. Repeat the one-liner; you'll use it as an anchor throughout.</p>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 5: HIGH-LEVEL ARCHITECTURE ============ -->
+  <section class="slide">
+    <span class="eyebrow">Architecture</span>
+    <h2>High-level architecture</h2>
+    <p class="slide-sub">Router in, governed response out — with a safety layer no path can skip.</p>
+
+    <div class="diagram">
+      <div class="mermaid">
+flowchart LR
+    Q["Associate Question"] --> R["Router Agent<br/>classify + confidence"]
+    R -->|"dynamic / customer-specific"| A["Path A<br/>Augmented LLM<br/>RAG + MCP"]
+    R -->|"predictable / repeatable"| B["Path B<br/>Controlled Prompt Chain"]
+    R -.->|"low confidence"| H["Escalate to Human"]
+    A --> V["Final Validation<br/>Prompt Chain + Skills"]
+    B --> V
+    V --> O["Governed<br/>Associate Response"]
+
+    classDef q fill:#15233b,color:#fff,stroke:#15233b;
+    classDef route fill:#1a4a6b,color:#fff,stroke:#1a4a6b;
+    classDef pathA fill:#1a7a4c,color:#fff,stroke:#0f5a37;
+    classDef pathB fill:#e8f0f6,color:#1a4a6b,stroke:#1a4a6b;
+    classDef val fill:#fbf1de,color:#8a5a12,stroke:#8a5a12;
+    classDef out fill:#e7f4ed,color:#0f5a37,stroke:#1a7a4c;
+    classDef esc fill:#f8e7ea,color:#8b1a2a,stroke:#8b1a2a;
+    class Q q; class R route; class A pathA; class B pathB; class V val; class O out; class H esc;
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>Read it left to right:</strong> the router is the only branch point; both execution paths converge on the <em>same</em> validation chain. There is no route that bypasses governance.
+    </div>
+
+    <div class="notes">
+      <span class="tag">Talk track</span>
+      <p>Walk the arrows physically with your hand or cursor. Make two promises: (1) the router is the <em>only</em> decision point — everything else is deterministic; (2) both paths funnel into one validation chain, so safety is centralized and can't be skipped. Mention the dashed escalation line: low confidence never guesses, it hands back to a human.</p>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 6: ROUTER AGENT ============ -->
+  <section class="slide">
+    <span class="eyebrow">Component · Router</span>
+    <h2>Router Agent: one cheap call, one decision</h2>
+
+    <div class="split">
+      <div>
+        <ul class="bullets">
+          <li><b>A small, focused classifier call</b> labels the request and returns a confidence score.</li>
+          <li><b>Confidence ≥ threshold →</b> dispatch to Path A or Path B in plain code.</li>
+          <li><b>Below threshold →</b> escalate to a human instead of guessing.</li>
+          <li><b>Not a security boundary:</b> a misclassification routes wrong, but access control is enforced at the tool layer.</li>
+        </ul>
+        <div class="callout blue">
+          <strong>Engineer controls</strong> the categories, threshold, and specialists. <strong>The model controls</strong> only the classification.
+        </div>
+      </div>
+      <div class="diagram">
+        <div class="mermaid">
+flowchart TD
+    In["Associate Question"] --> C["Router LLM<br/>category + confidence"]
+    C --> G{"Confidence<br/>&ge; threshold?"}
+    G -->|No| E["Escalate to Human"]
+    G -->|Yes| T{"Request type?"}
+    T -->|"customer-specific<br/>needs live data"| A["Path A<br/>Augmented LLM"]
+    T -->|"repeatable<br/>policy-driven"| B["Path B<br/>Prompt Chain"]
+
+    classDef n fill:#15233b,color:#fff,stroke:#15233b;
+    classDef g fill:#fbf1de,color:#8a5a12,stroke:#8a5a12;
+    classDef a fill:#1a7a4c,color:#fff,stroke:#0f5a37;
+    classDef b fill:#e8f0f6,color:#1a4a6b,stroke:#1a4a6b;
+    classDef e fill:#f8e7ea,color:#8b1a2a,stroke:#8b1a2a;
+    class In,C n; class G,T g; class A a; class B b; class E e;
+        </div>
+      </div>
+    </div>
+
+    <div class="notes">
+      <span class="tag">Talk track</span>
+      <p>Key compliance point to say out loud: "the router is not access control." If it misclassifies, the worst case is a wrong specialist — not unauthorized data access, because permissions are enforced at the tool gateway. Also note escalation is a built-in feature: for sensitive products we deliberately raise the threshold so more cases go to a human.</p>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 7: PATH A ============ -->
+  <section class="slide">
+    <span class="eyebrow">Path A · Dynamic</span>
+    <h2>Augmented LLM with RAG + MCP</h2>
+    <p class="slide-sub">For customer-specific requests that need live, grounded data — context in, answer out.</p>
+
+    <div class="split flip">
+      <div class="diagram">
+        <div class="mermaid">
+flowchart LR
+    Req["Customer-specific<br/>request"] --> Orch["Orchestrator<br/>(Python decides)"]
+    Orch --> RAG["RAG retrieval<br/>policy / procedure docs"]
+    Orch --> MCP["MCP tools<br/>account &amp; product data"]
+    RAG --> Inj["Inject grounded<br/>context into prompt"]
+    MCP --> Inj
+    Inj --> LLM["Single LLM call<br/>(JSON, cited)"]
+    LLM --> Ans["Grounded draft<br/>+ sources"]
+
+    classDef n fill:#1a7a4c,color:#fff,stroke:#0f5a37;
+    classDef t fill:#e7f4ed,color:#0f5a37,stroke:#1a7a4c;
+    class Req,Orch,Inj,LLM n; class RAG,MCP,Ans t;
+        </div>
+      </div>
+      <div>
+        <ul class="bullets">
+          <li><b>The orchestrator — not the model — decides</b> what to retrieve and which tool to call.</li>
+          <li><b>RAG</b> pulls the relevant policy/procedure text; <b>MCP</b> fetches structured account &amp; product data.</li>
+          <li><b>Exactly one model call</b> answers from injected context and returns a cited, structured draft.</li>
+          <li><b>MCP calls are governed</b> — authorized and logged at the tool gateway.</li>
+        </ul>
+        <div class="callout">
+          <strong>Why single-call:</strong> one auditable LLM event with known context and a known source — fully reproducible in a compliance review.
+        </div>
+      </div>
+    </div>
+
+    <div class="notes">
+      <span class="tag">Talk track</span>
+      <p>The crucial distinction vs. an autonomous agent: the model never decides "I need a tool." Python detects intent and fetches first. Say "context in, answer out." This is what makes it certifiable — every answer cites where it came from. Tie back to the use case: this path is what we'd use to look up the customer's specific 401(k) situation.</p>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 8: PATH B ============ -->
+  <section class="slide">
+    <span class="eyebrow">Path B · Predictable</span>
+    <h2>Controlled Prompt Chain</h2>
+    <p class="slide-sub">For repeatable, policy-driven requests where the steps are known in advance.</p>
+
+    <div class="split">
+      <div>
+        <ol class="step-list">
+          <li><b>Extract</b> — parse intent and required fields (JSON mode).</li>
+          <li><b>Gate</b> — pure-Python validation; if a required field is missing or malformed, stop here. No further calls charged.</li>
+          <li><b>Draft</b> — compose the response from validated fields using a focused prompt.</li>
+          <li><b>Format</b> — shape it for the associate's channel and tone.</li>
+        </ol>
+      </div>
+      <div class="card accent">
+        <div class="kicker">Why a chain</div>
+        <h3>Fixed steps, validation gates</h3>
+        <p>The engineer designs the sequence up front. The model never decides what comes next. A <b>gate between steps</b> catches bad data before it propagates downstream.</p>
+        <div class="callout blue" style="margin-top:16px;">
+          <strong>The gate is a compliance feature:</strong> it prevents a response from being generated on unverifiable inputs.
+        </div>
+      </div>
+    </div>
+
+    <div class="callout amber">
+      <strong>When to use which:</strong> Path A handles variable, customer-specific data. Path B handles standardized, repeatable requests with a known shape. The router picks; the associate doesn't have to.
+    </div>
+
+    <div class="notes">
+      <span class="tag">Talk track</span>
+      <p>Emphasize the gate. Borrow the canonical example: if a reference ID doesn't match the expected format, we stop — we never draft an official response on bad data, and we don't pay for downstream LLM calls. Fixed order is a feature: it's exactly why this path is trivial to test and audit. Contrast with Path A in one line, then move on.</p>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 9: VALIDATION CHAIN + SKILLS ============ -->
+  <section class="slide">
+    <span class="eyebrow">Always-On · Safety</span>
+    <h2>Final Validation Prompt Chain with Skills</h2>
+    <p class="slide-sub">Both paths converge here. Skills are governed functions the chain applies in a fixed order.</p>
+
+    <div class="skill-grid">
+      <div class="skill"><div class="h"><span class="ic"></span>PII Redaction</div><p>Detects and masks sensitive customer identifiers before anything is shown.</p></div>
+      <div class="skill"><div class="h"><span class="ic"></span>Compliance Guardrails</div><p>Checks for required disclosures and prohibited language.</p></div>
+      <div class="skill"><div class="h"><span class="ic"></span>Citation Checking</div><p>Verifies claims are backed by retrieved sources, not invented.</p></div>
+      <div class="skill"><div class="h"><span class="ic"></span>Advice-Boundary Detection</div><p>Flags content that crosses into personalized investment advice.</p></div>
+      <div class="skill"><div class="h"><span class="ic"></span>Escalation Detection</div><p>Routes risky or out-of-scope cases to a human reviewer.</p></div>
+      <div class="skill"><div class="h"><span class="ic"></span>Response Formatting</div><p>Produces the final, associate-ready, channel-appropriate output.</p></div>
+    </div>
+
+    <div class="callout">
+      <strong>Skill-based validation:</strong> each skill is a versioned, testable function; every invocation logs which skills ran (<code>skills_used</code>) for a complete audit trail.
+    </div>
+
+    <div class="notes">
+      <span class="tag">Talk track</span>
+      <p>This is the slide risk and compliance stakeholders care about most. Make the point that safety isn't a single prompt — it's a chain of discrete, individually testable skills, applied to <em>every</em> output regardless of path. Call out that "advice-boundary detection" is what keeps an associate-servicing tool from drifting into regulated advice. Each skill run is logged.</p>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 10: ROLLOVER EXAMPLE ============ -->
+  <section class="slide">
+    <span class="eyebrow">Worked Example</span>
+    <h2>401(k) → Fidelity IRA rollover</h2>
+    <p class="slide-sub">“Customer wants to roll over an old 401(k) into a Fidelity IRA. Check what is needed and draft a compliant customer response.”</p>
+
+    <div class="diagram">
+      <div class="mermaid">
+flowchart LR
+    Q["Associate asks:<br/>401k &rarr; IRA rollover"] --> R["Router<br/>customer-specific + high conf."]
+    R --> A["Path A: Augmented LLM"]
+    A --> RAG["RAG: rollover policy<br/>+ required-docs procedure"]
+    A --> MCP["MCP: customer account<br/>+ eligibility lookup"]
+    RAG --> D["Single call drafts<br/>checklist + customer reply"]
+    MCP --> D
+    D --> V["Validation Chain + Skills"]
+    V --> S1["PII redaction"]
+    V --> S2["Advice-boundary check"]
+    V --> S3["Citation + disclosures"]
+    S1 --> Out["Governed response<br/>+ next-step checklist<br/>for the associate"]
+    S2 --> Out
+    S3 --> Out
+
+    classDef q fill:#15233b,color:#fff,stroke:#15233b;
+    classDef a fill:#1a7a4c,color:#fff,stroke:#0f5a37;
+    classDef t fill:#e7f4ed,color:#0f5a37,stroke:#1a7a4c;
+    classDef v fill:#fbf1de,color:#8a5a12,stroke:#8a5a12;
+    classDef out fill:#e8f0f6,color:#1a4a6b,stroke:#1a4a6b;
+    class Q q; class R,A,D a; class RAG,MCP t; class V,S1,S2,S3 v; class Out out;
+      </div>
+    </div>
+
+    <div class="callout blue">
+      <strong>Outcome:</strong> the associate receives a sourced checklist (forms, eligibility, timeline) plus a drafted customer reply — PII-safe, disclosure-complete, and free of personalized advice.
+    </div>
+
+    <div class="notes">
+      <span class="tag">Talk track</span>
+      <p>This is your demo moment — narrate it as a story. Router sees it's customer-specific and confident → Path A. RAG grabs the rollover procedure; MCP confirms the account/eligibility. One call drafts both an internal checklist and a customer-facing reply. Then the validation chain scrubs PII, confirms it stays on the right side of the advice boundary, and checks disclosures. The associate stays in control and just reviews-and-sends.</p>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 11: PATTERNS LEVERAGED ============ -->
+  <section class="slide">
+    <span class="eyebrow">Patterns Leveraged</span>
+    <h2>Four proven patterns, composed simply</h2>
+    <p class="slide-sub">Each is well-understood, individually testable, and certifiable for regulated use.</p>
+
+    <div class="grid cols-2">
+      <div class="card accent">
+        <span class="badge blue">Rung 3</span>
+        <h3>Routing Pattern</h3>
+        <p>A cheap classifier selects the execution path; low confidence escalates to a human. Engineer owns categories and thresholds.</p>
+      </div>
+      <div class="card brand">
+        <span class="badge green">Rung 1</span>
+        <h3>Augmented LLM Pattern</h3>
+        <p>Pre-fetch grounded context (RAG + MCP) in code, then make a single model call. Context in, cited answer out.</p>
+      </div>
+      <div class="card accent">
+        <span class="badge blue">Rung 2</span>
+        <h3>Prompt Chaining Pattern</h3>
+        <p>A fixed sequence of focused steps with validation gates that stop bad data before it propagates.</p>
+      </div>
+      <div class="card warn">
+        <span class="badge amber">Skills</span>
+        <h3>Skill-Based Validation Pattern</h3>
+        <p>Governed, versioned skill functions applied to every output; each invocation is logged for audit.</p>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>Composition over complexity:</strong> we stay in the predictable tier and add a skills layer — rather than reaching for an autonomous multi-agent system that can't be cleanly audited.
+    </div>
+
+    <div class="notes">
+      <span class="tag">Talk track</span>
+      <p>Tie the architecture back to the pattern ladder. The whole system is built from low-rung, predictable patterns plus a skills layer — deliberately. Reiterate: routing is rung 3, augmented LLM is rung 1, chaining is rung 2. We chose the lowest rungs that solve the problem, which is exactly the governing principle from earlier.</p>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 12: GOVERNANCE ============ -->
+  <section class="slide">
+    <span class="eyebrow">Governance &amp; Safety</span>
+    <h2>Controls baked into the architecture</h2>
+
+    <div class="grid cols-2">
+      <div class="card brand">
+        <div class="kicker">Access &amp; identity</div>
+        <h3>Least-privilege tool gateway</h3>
+        <p>Every MCP/external call is authorized per-agent and logged. The router is <b>not</b> the security boundary — the tool layer is.</p>
+      </div>
+      <div class="card accent">
+        <div class="kicker">Auditability</div>
+        <h3>Full trace on every call</h3>
+        <p>Prompts, context, model output, and <code>skills_used</code> are traced end-to-end. Any answer can be reproduced for review.</p>
+      </div>
+      <div class="card warn">
+        <div class="kicker">Human oversight</div>
+        <h3>Escalation &amp; sign-off</h3>
+        <p>Low confidence and advice-boundary hits route to a human. The associate reviews and approves before anything is sent.</p>
+      </div>
+      <div class="card brand">
+        <div class="kicker">Safe failure</div>
+        <h3>Gates &amp; deterministic guardrails</h3>
+        <p>Validation gates stop on bad data; guardrails are enforced in code, never left to the model to self-police.</p>
+      </div>
+    </div>
+
+    <div class="callout amber">
+      <strong>Principle:</strong> never let the model enforce its own limits or guardrails — controls live in Python and at the tool layer where they can be tested and audited.
+    </div>
+
+    <div class="notes">
+      <span class="tag">Talk track</span>
+      <p>Close the compliance loop. Four pillars: access control at the tool gateway, full tracing for reproducibility, human oversight via escalation and sign-off, and deterministic guardrails that fail safe. The one-liner to leave them with: guardrails are enforced in code, never by the model itself. That's what makes this defensible to an auditor.</p>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 13: TAKEAWAY ============ -->
+  <section class="slide title-slide">
+    <span class="eyebrow">Takeaway</span>
+    <h2 style="font-size:46px;">A simple story, safe by construction</h2>
+    <p class="lead" style="margin-top:6px;">The Router chooses between an <b>Augmented LLM</b> and a <b>Prompt Chain</b>. The <b>Final Validation Chain</b> makes the output safe, compliant, and associate-ready.</p>
+
+    <div class="grid cols-3" style="margin-top:30px;">
+      <div class="card brand">
+        <h3>Right tool, every time</h3>
+        <p>Dynamic requests get grounded RAG + MCP; repeatable ones get a controlled chain.</p>
+      </div>
+      <div class="card accent">
+        <h3>Safe by default</h3>
+        <p>No path skips validation. PII, advice, citations, and disclosures are checked on every answer.</p>
+      </div>
+      <div class="card warn">
+        <h3>Auditable &amp; human-led</h3>
+        <p>Every decision is traced; the associate stays accountable and in control.</p>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>Next steps:</strong> calibrate router thresholds on labeled data, expand the skill library, and pilot on the 401(k)→IRA rollover flow with associate feedback in the loop.
+    </div>
+
+    <div class="notes">
+      <span class="tag">Talk track</span>
+      <p>End where you started: repeat the one-sentence story so it's the thing people remember. Then offer the three takeaways and concrete next steps. Invite questions — likely areas: threshold calibration, how skills are versioned/tested, and where human sign-off is mandatory. Thank the audience.</p>
+    </div>
+  </section>
+
+</div>
+
+<div class="nav">
+  <button id="prevBtn" onclick="go(-1)">← Prev</button>
+  <span class="counter" id="counter">1 / 13</span>
+  <button id="nextBtn" onclick="go(1)">Next →</button>
+</div>
+
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: "base",
+    securityLevel: "loose",
+    flowchart: { useMaxWidth: true, htmlLabels: true, curve: "basis" },
+    themeVariables: {
+      fontFamily: '"Segoe UI", Roboto, Helvetica, Arial, sans-serif',
+      fontSize: "15px",
+      primaryColor: "#ffffff",
+      primaryTextColor: "#15233b",
+      primaryBorderColor: "#1a4a6b",
+      lineColor: "#6b7892",
+      tertiaryColor: "#f4f6fa"
+    }
+  });
+
+  const slides = Array.from(document.querySelectorAll(".slide"));
+  let idx = 0;
+
+  function render() {
+    slides.forEach((s, i) => s.classList.toggle("active", i === idx));
+    document.getElementById("counter").textContent = (idx + 1) + " / " + slides.length;
+    document.getElementById("prevBtn").disabled = idx === 0;
+    document.getElementById("nextBtn").disabled = idx === slides.length - 1;
+    document.getElementById("progress").style.width = ((idx + 1) / slides.length * 100) + "%";
+    window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
+  }
+
+  function go(delta) {
+    const next = idx + delta;
+    if (next < 0 || next >= slides.length) return;
+    idx = next;
+    render();
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") { e.preventDefault(); go(1); }
+    else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); go(-1); }
+    else if (e.key === "Home") { idx = 0; render(); }
+    else if (e.key === "End") { idx = slides.length - 1; render(); }
+  });
+
+  render();
+</script>
+</body>
+</html>
